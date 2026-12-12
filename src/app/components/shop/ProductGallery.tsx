@@ -29,7 +29,7 @@ const ProductGallery = ({ images, name }: Props) => {
 				height={main.height}
 				sizes="(min-width: 1025px) 600px, 100vw"
 				className="h-auto w-full"
-				priority
+				preload
 			/>
 			{images.length > 1 && (
 				<ul className="mt-[10px] grid grid-cols-4 gap-[10px]">

@@ -46,7 +46,7 @@ export default async function PostView({ post, lang, path = post.uri }: Props) {
 								height={post.image.height}
 								sizes="(min-width: 1025px) 400px, (min-width: 460px) 400px, 100vw"
 								className="mx-auto h-auto max-h-[520px] w-full max-w-[400px] object-cover"
-								priority
+								preload
 							/>
 						)}
 						<div className="min-w-0">
