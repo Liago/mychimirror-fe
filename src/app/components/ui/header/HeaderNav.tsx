@@ -47,7 +47,7 @@ const HeaderNav = ({ menuItems }: Props) => {
 							height={52}
 							alt="MyChicMirror"
 							src={LOGO_URL}
-							priority
+							preload
 						/>
 					</Link>
 					<nav aria-label={t.nav.mainMenu} className="flex h-full items-center">
@@ -79,7 +79,7 @@ const HeaderNav = ({ menuItems }: Props) => {
 							height={42}
 							alt="MyChicMirror"
 							src={MOBILE_LOGO_URL}
-							priority
+							preload
 						/>
 					</Link>
 					<button

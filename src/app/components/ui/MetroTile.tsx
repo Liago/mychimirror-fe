@@ -33,7 +33,7 @@ const MetroTile = ({ post, priority = false }: Props) => {
 					fill
 					sizes="(min-width: 1367px) 278px, (min-width: 681px) 33vw, 100vw"
 					className="object-cover"
-					priority={priority}
+					preload={priority}
 				/>
 			)}
 			<div className="absolute inset-x-0 bottom-0 px-10 pb-[35px] pt-5">

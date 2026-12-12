@@ -32,7 +32,7 @@ const ProductCard = ({ product, lang, priority = false }: Props) => {
 						fill
 						sizes="(min-width: 1025px) 347px, (min-width: 681px) 33vw, 100vw"
 						className="object-cover"
-						priority={priority}
+						preload={priority}
 					/>
 				)}
 				<div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
