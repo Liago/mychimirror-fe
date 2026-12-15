@@ -23,7 +23,7 @@ const LatestPosts = ({ posts, lang }: Props) => {
 				height={1090}
 				sizes="100vw"
 				className="mb-[27px] h-auto w-full"
-				priority
+				preload
 			/>
 			<div className="qodef-content-grid">
 				<SectionTitle>{getDict(lang).home.pills}</SectionTitle>
