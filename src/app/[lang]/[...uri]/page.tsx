@@ -45,7 +45,10 @@ function parseSegments(segments: string[]): Parsed | null {
 }
 
 async function load(params: Props["params"]): Promise<{ node: ContentNode; page: number } | null> {
-	const parsed = parseSegments((await params).uri);
+	const { lang, uri } = await params;
+	// Percorsi sfuggiti ai rewrite (es. /cartella/file.html): niente chiamate a WordPress
+	if (!isLocale(lang)) return null;
+	const parsed = parseSegments(uri);
 	if (!parsed || RETIRED_PAGES.has(parsed.uri)) {
 		return null;
 	}

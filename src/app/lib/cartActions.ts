@@ -1,6 +1,7 @@
 "use server";
 
-import { CartError, EMPTY_CART, cartRequest, getCartToken, type Cart } from "./cart";
+import { CartError, cartRequest, getCartToken } from "./cart";
+import { EMPTY_CART, type Cart } from "./cartShared";
 
 export type CartResult = { ok: true; cart: Cart } | { ok: false; error: string; cart?: Cart };
 

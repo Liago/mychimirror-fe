@@ -1,8 +1,19 @@
 import { timingSafeEqual } from "node:crypto";
 
-// 24 ore: i contenuti WordPress vengono aggiornati subito dalla revalidazione
-// on-demand (/api/revalidate), il tempo serve solo come rete di sicurezza
-const DEFAULT_REVALIDATE = 86400;
+// 7 giorni: i contenuti WordPress vengono aggiornati subito dalla revalidazione
+// on-demand (/api/revalidate), il tempo serve solo come rete di sicurezza. Con 24 ore
+// i crawler facevano rigenerare ogni giorno centinaia di articoli identici
+const DEFAULT_REVALIDATE = 604800;
+
+/**
+ * Fa scadere fra 10 minuti la pagina in corso di generazione: da chiamare quando
+ * esce incompleta per un errore di WordPress, per non tenerla così per giorni.
+ * La durata di una pagina è la più breve tra quelle delle sue fetch: ne basta una
+ * senza rete (URL data:) con la durata voluta.
+ */
+export async function retrySoon() {
+	await fetch("data:,", { next: { revalidate: 600 } }).catch(() => {});
+}
 
 /** Confronto di segreti a tempo costante. */
 export function secretsMatch(received: string | null | undefined, expected: string | undefined) {
@@ -158,6 +169,7 @@ export async function orFallback<T>(promise: Promise<T>, fallback: T): Promise<T
 		return await promise;
 	} catch (err) {
 		console.error(err);
+		await retrySoon();
 		return fallback;
 	}
 }

@@ -19,6 +19,46 @@ const wordpressRewrites = [
     { source: '/API/:file(.+\\.php)', destination: `${wordpressOrigin}/API/:file` },
 ]
 
+// Multilingua: le route stanno sotto /[lang]/. L'italiano resta sugli URL storici senza
+// prefisso (riscritti internamente su /it/...), l'inglese è sotto /en/.
+// Sono regole di instradamento e non un proxy.ts apposta: il proxy è una funzione che
+// parte a ogni richiesta, anche per le pagine in cache, e da solo consumava più di metà
+// della Fluid Active CPU del piano Hobby. Queste le esegue la CDN, senza funzioni.
+// Esclusi: lingue già nel percorso, API, asset, route fuori da [lang], WordPress, file con estensione
+const localizedPath =
+    '/:path((?!(?:it|en)(?:/|$)|api/|_next/|_vercel/|\\.well-known/|wp-content/|wp-json/|wc-api/|wp-admin/|API/|feed/?$|checkout/?$|my-account/?$|.*\\.[a-zA-Z0-9]+$).+)'
+
+// Lingua: vale la scelta salvata nel cookie, altrimenti la prima di Accept-Language.
+// Senza una preferenza (motori di ricerca, client con "*") si resta sull'italiano.
+const LANG_COOKIE = 'mcm_lang'
+const prefersEnglish = [
+    { has: [{ type: 'cookie', key: LANG_COOKIE, value: 'en' }], missing: [] },
+    {
+        has: [{ type: 'header', key: 'accept-language' }],
+        missing: [
+            { type: 'cookie', key: LANG_COOKIE, value: '(?:it|en)' },
+            { type: 'header', key: 'accept-language', value: '\\s*(?:[iI][tT]|\\*|,|;).*' },
+        ],
+    },
+]
+// I link brevi di WordPress (/?p=123) non vanno toccati: li gestiscono i rewrite
+const notShortlink = [
+    { type: 'query', key: 'p' },
+    { type: 'query', key: 'page_id' },
+]
+const languageRedirects = [
+    // /it/... non deve esistere come URL pubblico
+    { source: '/it/:path*/', destination: '/:path*/', statusCode: 308 },
+    ...prefersEnglish.flatMap(({ has, missing }) => [
+        { source: '/', has, missing: [...missing, ...notShortlink], destination: '/en/', statusCode: 307 },
+        { source: localizedPath, has, missing, destination: '/en/:path', statusCode: 307 },
+    ]),
+]
+
+// File che cercano i bot (/xmlrpc.php, /.env...): senza questa regola ognuno faceva
+// generare una pagina 404 completa. Va dopo i rewrite di WordPress (/API/*.php)
+const botProbes = '/:path(.*\\.(?:php\\d?|env[^/]*|git(?:/.*)?|sql|bak|old|ini|ya?ml|aspx?|jsp|cgi|zip|rar|gz|tar|tgz))'
+
 // Link rotti nelle pagine dei Racconti di Fragola: portano al capitolo vero
 const fragola = '/category/books/i-racconti-di-fragola'
 const chapterRedirects = [
@@ -90,6 +130,8 @@ const nextConfig = {
                       { source: '/wp-login.php', destination: `${wordpressOrigin}/wp-login.php`, statusCode: 302 },
                   ]
                 : []),
+            // Per ultimi: i redirect qui sopra hanno la precedenza
+            ...languageRedirects,
         ]
     },
     async rewrites() {
@@ -99,6 +141,10 @@ const nextConfig = {
                 { source: '/', has: [{ type: 'query', key: 'p', value: '\\d+' }], destination: '/api/shortlink/' },
                 { source: '/', has: [{ type: 'query', key: 'page_id', value: '\\d+' }], destination: '/api/shortlink/' },
                 ...(wordpressMoved ? wordpressRewrites : []),
+                { source: botProbes, destination: '/api/not-found/' },
+                // Italiano: URL storico -> /it/...
+                { source: '/', destination: '/it/' },
+                { source: localizedPath, destination: '/it/:path' },
             ],
             afterFiles: [{ source: '/favicon.ico', destination: '/icon.png' }],
             fallback: [],

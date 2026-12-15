@@ -114,7 +114,7 @@ Altre configurazioni:
 | Testi di home e rassegna stampa | Codice, `src/app/lib/editorial.ts` | Dopo il deploy |
 | Controllo degli URL | `node scripts/check-urls.mjs https://www.mychicmirror.com` (`--en` per l'inglese) | Non cambia nulla |
 
-Se un dato resta vecchio, attendi la scadenza: 1 ora per libri e recensioni, 24 ore per il resto. Lo svuotamento della Data Cache di Vercel è l'ultima risorsa: rilegge tutto da WordPress e Aruba può rispondere 429.
+Se un dato resta vecchio, attendi la scadenza: 1 ora per libri e recensioni, 7 giorni per il resto. Lo svuotamento della Data Cache di Vercel è l'ultima risorsa: rilegge tutto da WordPress e Aruba può rispondere 429.
 
 ## Rollback
 

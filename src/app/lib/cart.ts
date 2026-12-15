@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 
 import { cleanText } from "@/utility/utils";
 
-import { toPrice, toProductImage, type Price, type ProductImage } from "./shop";
+import { CART_MARKER_COOKIE, type Cart } from "./cartShared";
+import { toPrice, toProductImage } from "./shop";
 
 // Carrello WooCommerce via Store API. La sessione è identificata dal
 // Cart-Token, che teniamo in un cookie httpOnly del nostro dominio: il
@@ -11,26 +12,6 @@ import { toPrice, toProductImage, type Price, type ProductImage } from "./shop";
 export const CART_COOKIE = "mcm_cart_token";
 // Il Cart-Token di WooCommerce scade dopo 48 ore
 const CART_COOKIE_MAX_AGE = 60 * 60 * 48;
-
-export type CartItem = {
-	key: string;
-	productId: number;
-	name: string;
-	uri: string;
-	image: ProductImage | null;
-	quantity: number;
-	maxQuantity: number;
-	price: Price;
-	lineTotal: Price;
-};
-
-export type Cart = {
-	items: CartItem[];
-	itemsCount: number;
-	subtotal: Price;
-	total: Price;
-	needsShipping: boolean;
-};
 
 type RawPrices = { currency_minor_unit: number; currency_symbol: string };
 
@@ -49,14 +30,6 @@ type RawCart = {
 	items_count: number;
 	needs_shipping: boolean;
 	totals: RawPrices & { total_items: string; total_price: string };
-};
-
-export const EMPTY_CART: Cart = {
-	items: [],
-	itemsCount: 0,
-	subtotal: { amount: 0, minorUnit: 2, symbol: "€" },
-	total: { amount: 0, minorUnit: 2, symbol: "€" },
-	needsShipping: false,
 };
 
 function toCart(raw: RawCart): Cart {
@@ -116,6 +89,13 @@ export async function cartRequest(
 	if (newToken && newToken !== token) {
 		(await cookies()).set(CART_COOKIE, newToken, {
 			httpOnly: true,
+			secure: process.env.NODE_ENV === "production",
+			sameSite: "lax",
+			path: "/",
+			maxAge: CART_COOKIE_MAX_AGE,
+		});
+		// Leggibile dal browser: dice solo che un carrello esiste (vedi CartProvider)
+		(await cookies()).set(CART_MARKER_COOKIE, "1", {
 			secure: process.env.NODE_ENV === "production",
 			sameSite: "lax",
 			path: "/",

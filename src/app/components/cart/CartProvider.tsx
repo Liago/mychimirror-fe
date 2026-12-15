@@ -9,7 +9,7 @@ import {
 	useTransition,
 } from "react";
 
-import type { Cart } from "@/lib/cart";
+import { CART_MARKER_COOKIE, EMPTY_CART, type Cart } from "@/lib/cartShared";
 import {
 	addToCartAction,
 	getCartAction,
@@ -50,7 +50,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	useEffect(() => {
-		getCartAction().then(apply);
+		// Senza carrello niente chiamata: sarebbe una funzione Vercel a ogni visita
+		const hasCart = document.cookie.split("; ").includes(`${CART_MARKER_COOKIE}=1`);
+		const load = hasCart
+			? getCartAction()
+			: Promise.resolve<CartResult>({ ok: true, cart: EMPTY_CART });
+		load.then(apply);
 	}, [apply]);
 
 	const addItem = useCallback(

@@ -3,6 +3,9 @@ import { SITE_URL } from "@/lib/site";
 import { fetchREST } from "@/lib/wordpress";
 import { cleanText } from "@/utility/utils";
 
+// In cache come le pagine: si aggiorna con il tag "posts" quando cambia un articolo
+export const dynamic = "force-static";
+
 const SITE_NAME = "MyChicMirror";
 
 type FeedPost = {

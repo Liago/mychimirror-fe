@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { useI18n } from "@/components/i18n/I18nProvider";
-import type { CartItem } from "@/lib/cart";
+import type { CartItem } from "@/lib/cartShared";
 import { formatPrice } from "@/utility/utils";
 import { useCart } from "./CartProvider";
 import QuantityInput from "./QuantityInput";

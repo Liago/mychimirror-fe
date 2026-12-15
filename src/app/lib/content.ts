@@ -1,4 +1,4 @@
-import { fetchGraphQL, fetchREST } from "./wordpress";
+import { fetchGraphQL, fetchREST, retrySoon } from "./wordpress";
 
 // Pagine di vecchie versioni del sito, dismesse: rispondono 404 anche se esistono in WordPress
 export const RETIRED_PAGES = new Set([
@@ -345,8 +345,9 @@ export async function fetchPostList({
 		});
 		ids = res.data.map((p) => p.id);
 		totalPages = res.totalPages;
-	} catch {
-		// WordPress risponde 400 per una pagina oltre l'ultima
+	} catch (err) {
+		// WordPress risponde 400 per una pagina oltre l'ultima; il resto è un guasto
+		if (!(err instanceof Error && err.message.includes("HTTP 400"))) await retrySoon();
 		return null;
 	}
 

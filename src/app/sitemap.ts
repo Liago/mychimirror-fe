@@ -7,8 +7,8 @@ import { languageAlternates } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { fetchREST } from "@/lib/wordpress";
 
-// Rigenerata al massimo ogni ora, come le pagine
-export const revalidate = 3600;
+// Come le pagine: si aggiorna subito con il tag "sitemap", il tempo è di sicurezza
+export const revalidate = 604800;
 
 type Entry = { link: string; modified_gmt?: string; count?: number };
 

@@ -29,7 +29,7 @@ Tutto il codice sta in `src/app/` (che è anche `baseUrl` di tsconfig). Alias:
 
 ```
 src/app/
-  [lang]/                         # tutte le pagine: it sugli URL storici (rewrite in src/proxy.ts), en sotto /en/
+  [lang]/                         # tutte le pagine: it sugli URL storici (rewrite in next.config.js), en sotto /en/
   [lang]/layout.tsx               # root layout: font, I18nProvider, Header, Footer, ScrollToTop (presenti su tutte le pagine)
   [lang]/not-found.tsx, error.tsx # niente loading.tsx alla radice: lo streaming farebbe rispondere 200 a 404 e redirect
   [lang]/page.tsx                 # home: cover + ultimi 3 post, rassegna stampa + video, libri con recensioni e citazioni, loghi, newsletter
@@ -51,8 +51,10 @@ src/app/
   lib/revalidate.ts, api/revalidate/route.ts   # revalidazione on-demand: evento WordPress -> tag di cache
   lib/preview.ts, api/preview/, api/exit-preview/, anteprima/[type]/[id]/   # anteprime bozze (Draft Mode)
   sitemap.ts, robots.ts, feed/route.ts, icon.png, apple-icon.png   # SEO, RSS e icone (logo "MM")
+  api/not-found/route.ts          # 404 minimo per i file cercati dai bot (botProbes in next.config.js)
   api/shortlink/route.ts          # link brevi WordPress (/?p=123, /?page_id=123) -> indirizzo vero
   lib/shop.ts                     # catalogo: prodotti, categorie, descrizione (REST WP), recensioni, correlati
+  lib/cartShared.ts               # tipi del carrello e cookie mcm_has_cart: senza, il browser non chiama la server action
   lib/cart.ts, lib/cartActions.ts # carrello Store API (Cart-Token in cookie httpOnly) e server action
   components/home/                # sezioni della home: LatestPosts, PressBanner, BookSection, BookPressQuote, RetailerLogos, NewsletterBanner
   components/shop/                # ProductCard/Grid, ProductGallery, AddToCartForm, ProductTabs
@@ -84,7 +86,7 @@ Stato del backend WordPress (verificato su live):
 
 ## Convenzioni
 
-- Data fetching nei Server Component con funzioni in `lib/content.ts`/`lib/data.ts` costruite su `lib/wordpress.ts`. Ogni risposta è in Data Cache per 24h (libri e recensioni 1h) con il tag `wordpress` più tag specifici (`posts`, `uri:<uri>`, `menu`, `videos`, `books`, `reviews`): per invalidare usare `revalidateTag(tag, "max")` o, dentro una server action, `updateTag(tag)`.
+- Data fetching nei Server Component con funzioni in `lib/content.ts`/`lib/data.ts` costruite su `lib/wordpress.ts`. Ogni risposta è in Data Cache per 7 giorni (libri e recensioni 1h) con il tag `wordpress` più tag specifici (`posts`, `uri:<uri>`, `menu`, `videos`, `books`, `reviews`): per invalidare usare `revalidateTag(tag, "max")` o, dentro una server action, `updateTag(tag)`.
 - GraphQL per i singoli contenuti, REST (`fetchREST`) per le liste paginate e i post adiacenti: WPGraphQL non ha offset e il suo `dateQuery` ha precisione al giorno.
 - Le immagini usano `mediaItemUrl` (originale su `/wp-content/uploads/`), non `sourceUrl` che passa dal CDN Jetpack `i0.wp.com`.
 - `next/image` usa un loader personalizzato (`lib/imageLoader.ts`): le immagini di `/wp-content/uploads/` vengono ridimensionate dalla CDN gratuita di Jetpack (`i0.wp.com/cms.mychicmirror.com/...?w=`), non da Vercel. Il piano Hobby include 5.000 trasformazioni al mese e oltre risponde 402 (immagine rotta). Le altre immagini (YouTube, file locali) escono non ottimizzate.
@@ -102,7 +104,7 @@ Stato del backend WordPress (verificato su live):
 - Banner cookie: `components/ui/CookieBanner.tsx` (iubenda, configurazione copiata dal plugin WP).
 - Analytics: Google Analytics 4 (`components/ui/GoogleAnalytics.tsx`, attivo solo se c'è `NEXT_PUBLIC_GA_MEASUREMENT_ID`) con Google Consent Mode v2: consensi negati di default, aggiornati da iubenda (`googleConsentMode: true`). Nel layout l'ordine è: `GoogleConsentDefaults`, `CookieBanner`, `GoogleAnalytics`.
 - Immagini remote con `next/image`: ogni nuovo host va aggiunto a `images.remotePatterns` in `next.config.js`.
-- **Multilingua**: italiano sugli URL storici, inglese sotto `/en/`. `src/proxy.ts` riscrive su `/it/...` e fa l'autodetect (cookie `mcm_lang`, poi Accept-Language; senza header resta italiano). Testi dell'interfaccia in `lib/i18n.ts`: nei server component `getDict(lang)` + `localePath(lang, uri)`, nei client `useI18n()`. Ogni link interno passa da lì. Il selettore e "Read in English" sono `<a>` normali: `<Link>` farebbe il prefetch prima di salvare il cookie.
+- **Multilingua**: italiano sugli URL storici, inglese sotto `/en/`. Redirect e rewrite in `next.config.js` (`languageRedirects`, `localizedPath`) riscrivono su `/it/...` e fanno l'autodetect (cookie `mcm_lang`, poi Accept-Language; senza header resta italiano). **Non reintrodurre `proxy.ts`**: è una funzione che parte a ogni richiesta, anche per le pagine in cache, e consumava il 55% della Fluid Active CPU (limite Hobby: 4 ore su 30 giorni, oltre il quale i progetti vengono sospesi). Testi dell'interfaccia in `lib/i18n.ts`: nei server component `getDict(lang)` + `localePath(lang, uri)`, nei client `useI18n()`. Ogni link interno passa da lì. Il selettore e "Read in English" sono `<a>` normali: `<Link>` farebbe il prefetch prima di salvare il cookie.
 - **Articoli bilingui**: su WordPress restano "Italiano / English" con il testo diviso da `<hr>`; `localizePost` li separa. Tradotti: articoli, About e interfaccia. Privacy, Termini, Spedizione, trame dei libri e descrizioni prodotto restano in italiano (avviso sulle pagine, canonical sulla versione italiana, niente hreflang). Le pagine tradotte stanno in `sitemap.ts`.
 - **Design = replica fedele del tema WordPress (Belletrist)**, tranne la pagina articolo, ridisegnata (`PostView`, `AudioPlayer`). Prima di implementare un componente, misurare gli stili calcolati sul sito live (font, misure, colori) e riprodurli.
 - Token Tailwind del tema: colori `fake-black` (#6A5921, oro: voce attiva/hover e accenti), `nocciola` (#FAF2ED), `body-text` (#4D4D4D), `separator` (#9E9E9E), `mobile-header`, `mobile-menu`, `book-description`; font `font-cinzel` (titoli), `font-cormorant` (testo, default del body 19px/25px), `font-playfair` (corsivi, h6), `font-open-sans` (menu, bottoni).
@@ -116,7 +118,7 @@ Stato del backend WordPress (verificato su live):
 
 - `.env` non è tracciato (contiene credenziali): le variabili sono documentate in `.env.example`.
 - **Deploy**: Vercel, progetto collegato al repo GitHub (push su `main` → deploy, quindi in produzione). Go-live fatto il 06/11/2026: `www.mychicmirror.com` è su Vercel, `mychicmirror.com` fa redirect su `www`, WordPress e le sue API stanno su `cms.mychicmirror.com`. Staging: https://mychimirror-fe-three.vercel.app (sempre noindex). Finché `NEXT_PUBLIC_ALLOW_INDEXING` non è `"true"` ogni risposta ha `X-Robots-Tag: noindex` e `robots.txt` blocca tutto: si attiva solo al go-live sul dominio vero.
-- **Cache**: le fetch verso WordPress durano 24h (`DEFAULT_REVALIDATE`) perché WordPress avvisa a ogni modifica via `/api/revalidate` (mu-plugin `mcm-frontend-sync.php`); libri e recensioni dal DB custom restano a 1h. **Se aggiungi un tag di cache nuovo, aggiungilo anche a `tagsFor` in `lib/revalidate.ts`**, altrimenti quel dato non si aggiorna fino a 24h.
+- **Cache**: le fetch verso WordPress durano 7 giorni (`DEFAULT_REVALIDATE`) perché WordPress avvisa a ogni modifica via `/api/revalidate` (mu-plugin `mcm-frontend-sync.php`); libri e recensioni dal DB custom restano a 1h. **Se aggiungi un tag di cache nuovo, aggiungilo anche a `tagsFor` in `lib/revalidate.ts`**, altrimenti quel dato non si aggiorna fino a 7 giorni. Se una pagina esce incompleta per un errore di WordPress, `retrySoon()` (già in `orFallback`) la fa scadere dopo 10 minuti.
 - **mu-plugin da installare su WordPress** (`wordpress/mu-plugins/` → `wp-content/mu-plugins/`): `mcm-cart-handoff.php` (checkout), `mcm-store-api.php` (aggiunge peso e dimensioni alla Store API in `extensions.mcm`; senza, la scheda "Informazioni aggiuntive" non compare) `mcm-books.php` (pagina "Libri" del pannello: libri, sinossi dell'app nel campo `notes`, trama del sito in `plot` e store della tabella `shops`; usa la connessione di `mcm-reviews.php`), `mcm-reviews.php` (pagina "Recensioni libri" del pannello; richiede `MCM_REVIEWS_DB_NAME`, `MCM_REVIEWS_DB_USER`, `MCM_REVIEWS_DB_PASSWORD` in `wp-config.php`, perché i libri stanno in `Sql1291927_2` e non nel database di WordPress) e `mcm-frontend-sync.php` (revalidazione on-demand e link di anteprima; richiede le costanti `MCM_FRONTEND_URL`, `MCM_REVALIDATE_SECRET`, `MCM_PREVIEW_SECRET` in `wp-config.php`).
 - Pagina prodotto: descrizione e descrizione breve vengono dalla REST di WordPress (`/wp/v2/product`) togliendo `<style>` e commenti, perché la Store API lascia il CSS come testo e rende visibili i commenti HTML. Le recensioni si leggono dalla Store API e si inviano a `wp-comments-post.php` (`submitProductReviewAction`).
 - **Checkout**: `/checkout/` reindirizza a `NEXT_PUBLIC_WORDPRESS_SITE_URL/checkout/?mcm_cart=<Cart-Token>`. Il carrello viene ripreso solo se su WordPress è installato `wordpress/mu-plugins/mcm-cart-handoff.php` (in `wp-content/mu-plugins/`).

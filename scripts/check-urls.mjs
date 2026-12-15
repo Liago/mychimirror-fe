@@ -60,7 +60,7 @@ async function collectUrls() {
 async function check(url) {
 	const path = new URL(url).pathname;
 	try {
-		// Senza una lingua esplicita il proxy applica l'autodetect
+		// Senza una lingua esplicita i redirect di next.config.js applicano l'autodetect
 		const res = await fetch(`${base}${path}`, {
 			redirect: "manual",
 			headers: { "Accept-Language": english ? "en" : "it" },
