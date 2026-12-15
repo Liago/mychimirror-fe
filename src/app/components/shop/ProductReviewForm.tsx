@@ -5,7 +5,8 @@ import { useState, useTransition } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { submitProductReviewAction } from "@/lib/actions";
 import Button from "@/components/ui/Button";
-import { inputClassName } from "@/components/ui/commentFormStyles";
+import Field from "@/components/ui/Field";
+import FormFeedback, { type Feedback } from "@/components/ui/FormFeedback";
 
 type Props = {
 	productId: number;
@@ -19,9 +20,7 @@ const ProductReviewForm = ({ productId, productSlug }: Props) => {
 	const [author, setAuthor] = useState("");
 	const [email, setEmail] = useState("");
 	const [pending, startTransition] = useTransition();
-	const [feedback, setFeedback] = useState<
-		{ type: "success" | "error"; message: string } | null
-	>(null);
+	const [feedback, setFeedback] = useState<Feedback>(null);
 
 	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -56,75 +55,62 @@ const ProductReviewForm = ({ productId, productSlug }: Props) => {
 	};
 
 	return (
-		<form onSubmit={handleSubmit}>
-			<p className="mb-[30px]">
-				{t.post.emailNote}
-			</p>
+		<form onSubmit={handleSubmit} className="grid gap-6">
+			<p>{t.post.emailNote}</p>
 			<fieldset>
-				<legend id="rating-label" className="mb-[5px]">
-					{t.shop.yourRating}
-				</legend>
-				<div role="radiogroup" aria-labelledby="rating-label" className="flex gap-1">
+				<legend className="font-semibold">{t.shop.yourRating}</legend>
+				<div className="-ml-2 mt-1 flex">
 					{t.shop.ratings.map((label, i) => {
 						const value = i + 1;
 						return (
-							<button
+							<label
 								key={value}
-								type="button"
-								role="radio"
-								aria-checked={rating === value}
-								aria-label={t.shop.ratingLabel(value, label)}
-								onClick={() => setRating(value)}
-								className={`text-xl leading-none ${
-									value <= rating ? "text-fake-black" : "text-separator"
-								} hover:text-fake-black`}
+								className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded text-[2rem] leading-none transition-colors hover:text-vinaccia has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-vinaccia ${
+									value <= rating ? "text-vinaccia" : "text-bordo"
+								}`}
 							>
-								★
-							</button>
+								<input
+									type="radio"
+									name="rating"
+									required
+									value={value}
+									checked={rating === value}
+									onChange={() => setRating(value)}
+									className="sr-only"
+									aria-label={t.shop.ratingLabel(value, label)}
+								/>
+								<span aria-hidden="true">{value <= rating ? "★" : "☆"}</span>
+							</label>
 						);
 					})}
 				</div>
 			</fieldset>
-			<textarea
+			<Field
+				multiline
+				label={t.shop.yourReview}
 				required
-				rows={8}
-				placeholder={t.shop.yourReview}
-				aria-label={t.shop.yourReview}
 				value={review}
 				onChange={(e) => setReview(e.target.value)}
-				className="mb-[9px] mt-[17px] w-full border border-separator bg-transparent py-[11px] pl-[5px] leading-6 placeholder:text-body-text focus:border-black focus:outline-none"
 			/>
-			<input
-				type="text"
+			<Field
+				label={t.post.yourName}
 				required
-				placeholder={t.post.yourName}
-				aria-label={t.post.yourName}
+				autoComplete="name"
 				value={author}
 				onChange={(e) => setAuthor(e.target.value)}
-				className={inputClassName}
 			/>
-			<input
+			<Field
+				label={t.post.yourEmail}
 				type="email"
 				required
-				placeholder={t.post.yourEmail}
-				aria-label={t.post.yourEmail}
+				autoComplete="email"
 				value={email}
 				onChange={(e) => setEmail(e.target.value)}
-				className={inputClassName}
 			/>
-			{feedback && (
-				<p
-					role="status"
-					className={`mt-4 ${
-						feedback.type === "success" ? "text-green-700" : "text-red-700"
-					}`}
-				>
-					{feedback.message}
-				</p>
-			)}
-			<div className="mt-8">
-				<Button type="submit" variant="outlined" disabled={pending}>
-					{pending ? t.post.sending : t.post.send}
+			<FormFeedback feedback={feedback} />
+			<div>
+				<Button type="submit" disabled={pending}>
+					{pending ? t.post.sending : t.shop.sendReview}
 				</Button>
 			</div>
 		</form>

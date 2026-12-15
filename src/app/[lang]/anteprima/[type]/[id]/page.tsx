@@ -33,8 +33,8 @@ export default async function PreviewPage({ params }: Props) {
 		if (!(err instanceof PreviewError)) throw err;
 		console.error(`Anteprima ${type} ${id}: ${err.message}`);
 		return (
-			<main className="qodef-content-grid py-[100px] text-center">
-				<p className="font-cinzel text-2xl text-black">Anteprima non disponibile</p>
+			<main className="contenitore py-16">
+				<h1 className="text-sottosezione">Anteprima non disponibile</h1>
 				<p className="mt-4">{err.message}</p>
 			</main>
 		);
@@ -43,8 +43,8 @@ export default async function PreviewPage({ params }: Props) {
 
 	return (
 		<>
-			<div className="bg-black py-2 text-center font-open-sans text-xs uppercase tracking-[0.2em] text-white">
-				{t.bar} ·{" "}
+			<div className="bg-inchiostro px-5 py-2 text-center text-nota text-white">
+				{t.bar}.{" "}
 				{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
 				<a href="/api/exit-preview/" className="underline">
 					{t.exit}

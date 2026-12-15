@@ -136,7 +136,7 @@ function toProduct(raw: RawProduct): Product {
 }
 
 /**
- * Prodotti visibili nel catalogo, in ordine alfabetico come lo shop del tema.
+ * Prodotti visibili nel catalogo, in ordine alfabetico.
  */
 export async function fetchProducts(categoryId?: number): Promise<Product[]> {
 	const params: Record<string, string | number> = {
@@ -190,31 +190,45 @@ function cleanExcerpt(html: string): string {
 	return result.trim();
 }
 
+export type ProductDescription = { html: string; shortHtml: string; reviewsOpen: boolean };
+
+type RawDescription = {
+	slug: string;
+	content: { rendered: string };
+	excerpt: { rendered: string };
+	comment_status: string;
+};
+
+const DESCRIPTION_FIELDS = "slug,content,excerpt,comment_status";
+
+const toDescription = (raw?: RawDescription): ProductDescription => ({
+	html: (raw?.content.rendered ?? "").replace(/<style[\s\S]*?<\/style>/gi, "").trim(),
+	shortHtml: cleanExcerpt(raw?.excerpt.rendered ?? ""),
+	reviewsOpen: raw?.comment_status === "open",
+});
+
 /**
  * Descrizioni del prodotto. Le leggiamo dalla REST di WordPress e non dalla Store
  * API, che lascia il CSS dei tag <style> come testo e rende visibili i commenti
  * HTML della descrizione breve.
  */
-export async function fetchProductDescription(
-	slug: string
-): Promise<{ html: string; shortHtml: string; reviewsOpen: boolean }> {
-	const res = await fetchREST<
-		{
-			content: { rendered: string };
-			excerpt: { rendered: string };
-			comment_status: string;
-		}[]
-	>(
+export async function fetchProductDescription(slug: string): Promise<ProductDescription> {
+	const res = await fetchREST<RawDescription[]>(
 		"/wp/v2/product",
-		{ slug, _fields: "content,excerpt,comment_status" },
+		{ slug, _fields: DESCRIPTION_FIELDS },
 		{ tags: ["products", `product:${slug}`] }
 	);
-	const raw = res.data[0];
-	return {
-		html: (raw?.content.rendered ?? "").replace(/<style[\s\S]*?<\/style>/gi, "").trim(),
-		shortHtml: cleanExcerpt(raw?.excerpt.rendered ?? ""),
-		reviewsOpen: raw?.comment_status === "open",
-	};
+	return toDescription(res.data[0]);
+}
+
+/** Descrizioni di tutti i prodotti in una sola richiesta, per slug. */
+export async function fetchProductDescriptions(): Promise<Map<string, ProductDescription>> {
+	const res = await fetchREST<RawDescription[]>(
+		"/wp/v2/product",
+		{ per_page: 100, _fields: DESCRIPTION_FIELDS },
+		{ tags: ["products"] }
+	);
+	return new Map(res.data.map((raw) => [raw.slug, toDescription(raw)]));
 }
 
 export type ProductReview = {

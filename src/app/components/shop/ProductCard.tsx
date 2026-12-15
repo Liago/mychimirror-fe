@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { getDict, localePath, type Locale } from "@/lib/i18n";
+import { localePath, type Locale } from "@/lib/i18n";
 import type { Product } from "@/lib/shop";
-import Button from "@/components/ui/Button";
 import { formatPrice } from "@/utility/utils";
-import AddToCartButton from "./AddToCartButton";
 
 type Props = {
 	product: Product;
@@ -15,42 +13,34 @@ type Props = {
 };
 
 /**
- * Prodotto nella griglia dello shop: immagine quadrata con il bottone che
- * compare al passaggio del mouse, titolo e prezzo centrati.
+ * Prodotto che non è un libro: immagine, nome e prezzo.
  */
 const ProductCard = ({ product, lang, priority = false }: Props) => {
-	const href = localePath(lang, product.uri);
 	const image = product.images[0];
 
 	return (
-		<li className="group relative text-center">
-			<div className="relative aspect-[1/1] overflow-hidden bg-nocciola">
+		<li className="group relative">
+			<div className="relative aspect-[4/5] overflow-hidden bg-argento">
 				{image && (
 					<Image
 						src={image.url}
 						alt={image.alt || product.name}
 						fill
-						sizes="(min-width: 1025px) 347px, (min-width: 681px) 33vw, 100vw"
+						sizes="(min-width: 768px) 360px, 100vw"
 						className="object-cover"
 						preload={priority}
 					/>
 				)}
-				<div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-					{product.purchasable ? (
-						<AddToCartButton productId={product.id} />
-					) : (
-						<Button href={href}>{getDict(lang).common.readAll}</Button>
-					)}
-				</div>
 			</div>
-			<h2 className="mt-2 font-cinzel text-2xl font-medium leading-7 tracking-[-0.02em] text-black">
-				<Link href={href} className="after:absolute after:inset-0">
+			<h2 className="mt-5 text-scheda">
+				<Link
+					href={localePath(lang, product.uri)}
+					className="decoration-1 underline-offset-[5px] after:absolute after:inset-0 group-hover:underline"
+				>
 					{product.name}
 				</Link>
 			</h2>
-			<p className="mt-1 font-playfair italic text-fake-black">
-				{formatPrice(product.price)}
-			</p>
+			<p className="mt-2 text-nota text-tenue">{formatPrice(product.price)}</p>
 		</li>
 	);
 };

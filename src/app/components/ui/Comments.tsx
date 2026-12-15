@@ -2,7 +2,7 @@ import type { CommentNode } from "@/lib/content";
 import { getDict, type Locale } from "@/lib/i18n";
 
 import CommentReplyAction from "./CommentReplyAction";
-import LeaveCommentForm from "./LeaveCommentForm";
+import CommentForm from "./CommentForm";
 
 type CommentAuthorNode = CommentNode["author"]["node"];
 
@@ -49,12 +49,13 @@ const CommentItem = ({
   lang: Locale;
 }) => {
   return (
-    <li className="mt-10" style={{ marginLeft: depth * 32 }}>
-      <h6 className="font-playfair text-lg font-medium italic leading-7 text-black">
+    // Su mobile i rientri oltre il secondo livello stringerebbero troppo il testo
+    <li className={`mt-8 ${depth > 0 && depth < 3 ? "pl-5 md:pl-8" : ""}`}>
+      <h3 className="font-bold">
         {resolveAuthorName(node.author.node, getDict(lang).post.anonymous)}
-      </h6>
+      </h3>
       <div
-        className="wp-content mt-1"
+        className="wp-content mt-1 [&>:last-child]:mb-0"
         dangerouslySetInnerHTML={{ __html: node.content }}
       />
       <CommentReplyAction
@@ -82,15 +83,13 @@ const CommentItem = ({
 
 const Comments = ({ comments, postDatabaseId, postUri, lang }: Props) => {
   const tree = buildTree(comments);
-  const count = comments.length;
+  const t = getDict(lang).post;
 
   return (
-    <section id="comments" className="mt-[30px]">
-      {count > 0 && (
+    <section id="comments" className="mt-16">
+      {comments.length > 0 && (
         <>
-          <h4 className="font-cinzel text-2xl font-medium leading-7 tracking-[-0.02em] text-black">
-            {getDict(lang).post.comments(count)}
-          </h4>
+          <h2 className="text-sottosezione">{t.comments}</h2>
           <ul>
             {tree.map((node) => (
               <CommentItem
@@ -105,7 +104,9 @@ const Comments = ({ comments, postDatabaseId, postUri, lang }: Props) => {
           </ul>
         </>
       )}
-      <LeaveCommentForm postDatabaseId={postDatabaseId} postUri={postUri} />
+      <h2 className={`text-sottosezione ${comments.length ? "mt-16" : ""}`}>{t.leaveComment}</h2>
+      <p className="mt-3 text-tenue">{t.emailNote}</p>
+      <CommentForm postDatabaseId={postDatabaseId} postUri={postUri} />
     </section>
   );
 };

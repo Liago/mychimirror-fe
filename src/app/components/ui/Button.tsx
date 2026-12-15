@@ -1,11 +1,15 @@
 import Link from "next/link";
 
 const baseClassName =
-	"inline-block border border-black px-[34px] py-2.5 font-open-sans text-[11px] font-medium uppercase leading-[22px] tracking-[0.4em] transition-colors disabled:opacity-50";
+	"inline-flex min-h-12 items-center justify-center rounded border px-6 py-2 text-center text-voce font-semibold leading-tight transition-[background-color,color,transform] duration-150 active:scale-[0.98] disabled:opacity-50";
 
 const variantClassName = {
-	filled: "bg-black text-white hover:bg-transparent hover:text-black",
-	outlined: "bg-transparent text-black hover:bg-black hover:text-white",
+	filled: "border-vinaccia bg-vinaccia text-white hover:bg-vinaccia-scuro",
+	outlined: "border-vinaccia text-vinaccia hover:bg-vinaccia hover:text-white",
+	/** Contorno scuro, per il fondo grigio dell'apertura */
+	ink: "border-inchiostro text-inchiostro hover:bg-inchiostro hover:text-white",
+	/** Bianco, per il fondo vinaccia */
+	light: "border-white bg-white text-vinaccia hover:bg-vinaccia-chiaro",
 };
 
 type Variant = keyof typeof variantClassName;
@@ -18,13 +22,21 @@ type Props = { variant?: Variant } & (
 	  >)
 );
 
+/** Stile del bottone per i link che non possono essere <Link> (es. /checkout/). */
+export const buttonClassName = (variant: Variant = "filled") =>
+	`${baseClassName} ${variantClassName[variant]}`;
+
 /**
- * Bottone del tema: link se riceve `href`, altrimenti <button>.
+ * Bottone: link se riceve `href` (in una nuova scheda se è un altro sito),
+ * altrimenti <button>.
  */
 const Button = ({ variant = "filled", ...props }: Props) => {
-	const className = `${baseClassName} ${variantClassName[variant]}`;
+	const className = buttonClassName(variant);
 	if (props.href !== undefined) {
-		return <Link {...props} className={className} />;
+		const external = /^https?:/.test(props.href)
+			? { target: "_blank", rel: "noopener noreferrer" }
+			: {};
+		return <Link {...external} {...props} className={className} />;
 	}
 	const { type = "button", ...rest } = props;
 	return <button type={type} {...rest} className={className} />;

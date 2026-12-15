@@ -27,31 +27,28 @@ const shareLinks = (url: string, title: string) => {
  */
 const PostCategories = ({ categories, shareUrl, shareTitle, lang }: Props) => {
 	return (
-		<div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-separator/50 pt-6">
-			<ul className="flex flex-wrap gap-2">
+		<div className="mt-14 grid gap-2 border-t border-filetto pt-6 text-voce">
+			<ul className="flex flex-wrap gap-x-5">
 				{categories.map((cat) => (
 					<li key={cat.uri}>
-						<Link
-							href={localePath(lang, cat.uri)}
-							className="block border border-separator/60 px-3 py-1 font-open-sans text-[10px] font-medium uppercase leading-5 tracking-[0.2em] text-black transition-colors hover:border-fake-black hover:text-fake-black"
-						>
+						<Link href={localePath(lang, cat.uri)} className="collegamento inline-block py-2">
 							{termName(lang, cat.name)}
 						</Link>
 					</li>
 				))}
 			</ul>
-			<div className="flex items-baseline gap-4">
-				<span className="font-playfair text-[15px] italic text-fake-black">
+			<div className="flex flex-wrap items-baseline gap-x-5">
+				<span id="share-label" className="text-tenue">
 					{getDict(lang).post.share}
 				</span>
-				<ul className="flex gap-3 font-open-sans text-[11px] font-medium">
+				<ul aria-labelledby="share-label" className="flex flex-wrap gap-x-5">
 					{shareLinks(shareUrl, shareTitle).map((link) => (
 						<li key={link.label}>
 							<a
 								href={link.href}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-black transition-colors hover:text-fake-black"
+								className="collegamento inline-block py-2"
 							>
 								{link.label}
 							</a>

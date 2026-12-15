@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 
 import { RETIRED_PAGES, resolveUri, type ContentNode, type Page } from "@/lib/content";
 import { isLocale, pageTitle, type Locale } from "@/lib/i18n";
-import { isBilingualPage, localizePost } from "@/lib/postLocale";
+import { localizePost } from "@/lib/postLocale";
 import { buildJsonLd, fetchYoastHead, yoastToMetadata } from "@/lib/seo";
 import JsonLd from "@/components/ui/JsonLd";
+import AboutView from "@/components/views/AboutView";
 import ArchiveView from "@/components/views/ArchiveView";
 import BlogView from "@/components/views/BlogView";
 import ContactView from "@/components/views/ContactView";
@@ -16,8 +17,9 @@ type Props = {
 	params: Promise<{ lang: string; uri: string[] }>;
 };
 
-// Pagine WordPress costruite con Elementor o plugin: hanno una vista dedicata
+// Pagine WordPress con un'impaginazione propria
 const CUSTOM_PAGES: Record<string, (props: { page: Page; lang: Locale }) => Promise<React.ReactNode> | React.ReactNode> = {
+	"/about/": AboutView,
 	"/blog/": BlogView,
 	"/contacts/": ContactView,
 };
@@ -95,7 +97,7 @@ function localizedSeo(node: ContentNode, lang: Locale) {
 		};
 	}
 	if (node.kind === "page") {
-		const translated = isBilingualPage(node.uri) || node.uri in CUSTOM_PAGES;
+		const translated = node.uri in CUSTOM_PAGES;
 		return {
 			translated,
 			...(lang === "en" && translated

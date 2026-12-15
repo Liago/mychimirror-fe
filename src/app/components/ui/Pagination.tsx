@@ -13,10 +13,8 @@ type Props = {
 const pageUri = (baseUri: string, page: number) =>
 	page === 1 ? baseUri : `${baseUri}page/${page}/`;
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /**
- * Numeri visibili come nel tema: prima, corrente ±1, ultima, con "…" nei buchi.
+ * Numeri visibili: prima, corrente ±1, ultima, con "…" nei buchi.
  */
 function visiblePages(page: number, totalPages: number): (number | "dots")[] {
 	const pages = new Set([1, page - 1, page, page + 1, totalPages]);
@@ -31,8 +29,8 @@ function visiblePages(page: number, totalPages: number): (number | "dots")[] {
 	return out;
 }
 
-const arrowClassName =
-	"px-[3px] text-[21px] text-[#7D7D7D] transition-colors hover:text-black";
+const linkClassName =
+	"flex h-12 min-w-12 items-center justify-center rounded px-3 transition-colors hover:bg-argento aria-[current=page]:bg-vinaccia aria-[current=page]:text-white";
 
 const Pagination = ({ baseUri, page, totalPages, lang }: Props) => {
 	if (totalPages <= 1) return null;
@@ -42,20 +40,20 @@ const Pagination = ({ baseUri, page, totalPages, lang }: Props) => {
 	return (
 		<nav
 			aria-label={t.pagination}
-			className="mt-[60px] flex items-center justify-center gap-[9px]"
+			className="mt-16 flex flex-wrap items-center justify-center gap-1"
 		>
 			{page > 1 && (
 				<Link
 					href={href(page - 1)}
 					aria-label={t.prevPage}
-					className={arrowClassName}
+					className={linkClassName}
 				>
 					‹
 				</Link>
 			)}
 			{visiblePages(page, totalPages).map((p, i) =>
 				p === "dots" ? (
-					<span key={`dots-${i}`} className="px-[3px] text-[#7D7D7D]">
+					<span key={`dots-${i}`} className="px-2 text-tenue">
 						…
 					</span>
 				) : (
@@ -63,9 +61,9 @@ const Pagination = ({ baseUri, page, totalPages, lang }: Props) => {
 						key={p}
 						href={href(p)}
 						aria-current={p === page ? "page" : undefined}
-						className="px-[3px] font-cinzel text-lg text-[#7D7D7D] transition-colors hover:text-black aria-[current=page]:text-black"
+						className={linkClassName}
 					>
-						{pad(p)}
+						{p}
 					</Link>
 				)
 			)}
@@ -73,7 +71,7 @@ const Pagination = ({ baseUri, page, totalPages, lang }: Props) => {
 				<Link
 					href={href(page + 1)}
 					aria-label={t.nextPage}
-					className={arrowClassName}
+					className={linkClassName}
 				>
 					›
 				</Link>

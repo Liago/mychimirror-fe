@@ -17,14 +17,14 @@ export default function ErrorPage({ error, reset }: Props) {
 	}, [error]);
 
 	return (
-		<main className="qodef-content-grid flex min-h-[680px] flex-col items-center justify-center py-20 text-center">
-			<h1 className="font-cinzel text-[46px] leading-none tracking-[-0.03em] text-black desk:text-[60px]">
+		<main className="contenitore flex min-h-[560px] flex-col items-start justify-center py-16">
+			<h1 className="text-titolo">
 				{t.common.errorTitle}
 			</h1>
-			<p className="mt-6 max-w-xl font-medium">
+			<p className="mt-5 max-w-[560px] text-guida">
 				{t.common.errorText}
 			</p>
-			<div className="mt-10">
+			<div className="mt-8">
 				<Button onClick={reset}>{t.common.retry}</Button>
 			</div>
 		</main>

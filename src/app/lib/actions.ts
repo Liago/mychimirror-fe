@@ -82,7 +82,7 @@ type LoadPostListInput = {
 };
 
 /**
- * Pagina successiva di una lista di post, per lo scroll infinito.
+ * Pagina successiva di una lista di post.
  */
 export async function loadPostListAction(
   input: LoadPostListInput

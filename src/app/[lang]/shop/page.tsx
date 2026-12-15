@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 
+import { fetchCatalog } from "@/lib/books";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { buildJsonLd, fetchYoastHead, yoastToMetadata } from "@/lib/seo";
-import { fetchProducts } from "@/lib/shop";
 import JsonLd from "@/components/ui/JsonLd";
 import PageTitle from "@/components/ui/PageTitle";
+import BookGrid from "@/components/shop/BookGrid";
 import ProductGrid from "@/components/shop/ProductGrid";
 
 const shopYoast = () => fetchYoastHead("/wp/v2/pages", { slug: "shop" });
 
 export async function generateMetadata(): Promise<Metadata> {
-	return yoastToMetadata(await shopYoast(), { fallbackTitle: "Shop" });
+	return yoastToMetadata(await shopYoast(), { fallbackTitle: "Libri" });
 }
 
 type Props = {
@@ -24,14 +25,29 @@ async function getLang(params: Props["params"]): Promise<Locale> {
 
 export default async function ShopPage({ params }: Props) {
 	const lang = await getLang(params);
-	const [products, yoast] = await Promise.all([fetchProducts(), shopYoast()]);
+	const t = getDict(lang);
+	const [{ books, others }, yoast] = await Promise.all([fetchCatalog(), shopYoast()]);
 
 	return (
 		<>
 			{lang === "it" && <JsonLd json={buildJsonLd(yoast)} />}
-			<PageTitle title={getDict(lang).shop.title} />
-			<main className="qodef-content-grid pb-[100px] pt-[107px]">
-				<ProductGrid products={products} lang={lang} />
+			<main>
+				<section className="bg-argento pb-16 lg:pb-24">
+					<div className="contenitore">
+						<PageTitle title={t.shop.title} lead={t.books.lead} />
+						{books.length ? (
+							<BookGrid books={books} lang={lang} />
+						) : (
+							<p>{t.shop.noProducts}</p>
+						)}
+					</div>
+				</section>
+				{others.length > 0 && (
+					<section className="contenitore sezione">
+						<h2 className="mb-10 text-sottosezione">{t.books.otherProducts}</h2>
+						<ProductGrid products={others} lang={lang} />
+					</section>
+				)}
 			</main>
 		</>
 	);

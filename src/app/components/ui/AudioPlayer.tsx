@@ -15,8 +15,8 @@ const formatTime = (seconds: number) => {
 const SkipIcon = ({ forward }: { forward: boolean }) => (
 	<svg
 		aria-hidden="true"
-		width="26"
-		height="26"
+		width="32"
+		height="32"
 		viewBox="0 0 24 24"
 		fill="none"
 		stroke="currentColor"
@@ -36,7 +36,7 @@ type Props = {
 };
 
 const skipClassName =
-	"relative flex h-9 w-9 items-center justify-center text-black transition-colors hover:text-fake-black";
+	"relative flex h-11 w-11 items-center justify-center transition-colors hover:text-vinaccia";
 
 /**
  * Lettore audio del racconto: l'elemento <audio> resta nascosto e i comandi sono
@@ -81,7 +81,7 @@ const AudioPlayer = ({ src, label }: Props) => {
 	const progress = duration ? (current / duration) * 100 : 0;
 
 	return (
-		<div className="border border-fake-black/25 bg-white px-4 pb-4 pt-[14px] sm:px-5">
+		<div className="rounded bg-argento px-4 pb-1 pt-4 sm:px-5">
 			<audio
 				ref={audioRef}
 				src={src}
@@ -98,7 +98,7 @@ const AudioPlayer = ({ src, label }: Props) => {
 					type="button"
 					onClick={togglePlay}
 					aria-label={playing ? t.post.pause : t.post.play}
-					className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-fake-black text-white transition-colors hover:bg-black"
+					className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-vinaccia text-white transition-colors hover:bg-vinaccia-scuro"
 				>
 					<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
 						{playing ? (
@@ -109,10 +109,10 @@ const AudioPlayer = ({ src, label }: Props) => {
 					</svg>
 				</button>
 				<div className="min-w-0 flex-1">
-					<p className="font-playfair text-[17px] italic leading-[21px] text-black">
+					<p className="font-semibold leading-tight">
 						{label}
 					</p>
-					<p className="font-open-sans text-[11px] font-medium leading-4 tracking-[0.08em] text-body-text [font-variant-numeric:tabular-nums]">
+					<p className="mt-1 text-[1.125rem] leading-tight text-tenue-argento [font-variant-numeric:lining-nums_tabular-nums]">
 						{formatTime(current)} / {formatTime(duration)}
 					</p>
 				</div>
@@ -124,7 +124,7 @@ const AudioPlayer = ({ src, label }: Props) => {
 						className={skipClassName}
 					>
 						<SkipIcon forward={false} />
-						<span aria-hidden="true" className="absolute font-open-sans text-[8px] font-semibold">
+						<span aria-hidden="true" className="absolute text-[0.6875rem] font-bold leading-none">
 							{SKIP_SECONDS}
 						</span>
 					</button>
@@ -135,7 +135,7 @@ const AudioPlayer = ({ src, label }: Props) => {
 						className={skipClassName}
 					>
 						<SkipIcon forward />
-						<span aria-hidden="true" className="absolute font-open-sans text-[8px] font-semibold">
+						<span aria-hidden="true" className="absolute text-[0.6875rem] font-bold leading-none">
 							{SKIP_SECONDS}
 						</span>
 					</button>
@@ -143,7 +143,7 @@ const AudioPlayer = ({ src, label }: Props) => {
 						type="button"
 						onClick={changeSpeed}
 						aria-label={`${t.post.speed}: ${speed}x`}
-						className="ml-1 h-9 min-w-[42px] font-open-sans text-[11px] font-semibold text-black transition-colors hover:text-fake-black"
+						className="h-11 min-w-[52px] text-[1.125rem] font-semibold transition-colors hover:text-vinaccia"
 					>
 						{speed}x
 					</button>
@@ -159,7 +159,7 @@ const AudioPlayer = ({ src, label }: Props) => {
 				aria-label={t.post.seek}
 				aria-valuetext={`${formatTime(current)} / ${formatTime(duration)}`}
 				style={{ "--progress": `${progress}%` } as React.CSSProperties}
-				className="audio-range mt-3"
+				className="audio-range"
 			/>
 		</div>
 	);

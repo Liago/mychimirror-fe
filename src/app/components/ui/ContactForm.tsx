@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Script from "next/script";
 
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { submitContactAction } from "@/lib/actions";
 import Button from "./Button";
-import { inputClassName } from "./commentFormStyles";
+import Field from "./Field";
+import FormFeedback, { type Feedback } from "./FormFeedback";
 
 const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
@@ -26,26 +27,50 @@ async function getRecaptchaToken(): Promise<string | undefined> {
 type Props = {
 	/** Testo messo in testa al messaggio (es. il motivo della richiesta) */
 	subject?: string;
-	messagePlaceholder?: string;
+	messageLabel?: string;
+	/** Il messaggio si può lasciare vuoto */
+	messageOptional?: boolean;
 	submitLabel?: string;
 	sentMessage?: string;
 };
 
-const ContactForm = ({ subject, messagePlaceholder, submitLabel, sentMessage }: Props) => {
+const ContactForm = ({
+	subject,
+	messageLabel,
+	messageOptional = false,
+	submitLabel,
+	sentMessage,
+}: Props) => {
 	const { t } = useI18n();
 	const [email, setEmail] = useState("");
 	const [name, setName] = useState("");
 	const [message, setMessage] = useState("");
 	const [pending, startTransition] = useTransition();
 	const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-	const [feedback, setFeedback] = useState<
-		{ type: "success" | "error"; message: string } | null
-	>(null);
+	const [feedback, setFeedback] = useState<Feedback>(null);
+
+	const formRef = useRef<HTMLFormElement>(null);
+
+	const validate = () => {
+		const errors: Record<string, string> = {};
+		if (!name.trim()) errors["your-name"] = t.contact.missingName;
+		if (!email.trim()) errors["your-email"] = t.contact.missingEmail;
+		else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()))
+			errors["your-email"] = t.contact.invalidEmail;
+		if (!messageOptional && !message.trim()) errors["your-message"] = t.contact.missingMessage;
+		return errors;
+	};
 
 	const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setFeedback(null);
-		setFieldErrors({});
+		const errors = validate();
+		setFieldErrors(errors);
+		const firstInvalid = ["your-name", "your-email", "your-message"].find((f) => errors[f]);
+		if (firstInvalid) {
+			(formRef.current?.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
+			return;
+		}
 		startTransition(async () => {
 			const recaptchaToken = await getRecaptchaToken().catch(() => undefined);
 			const result = await submitContactAction({
@@ -74,11 +99,6 @@ const ContactForm = ({ subject, messagePlaceholder, submitLabel, sentMessage }: 
 		});
 	};
 
-	const fieldError = (field: string) =>
-		fieldErrors[field] && (
-			<p className="mb-2 text-base text-red-700">{fieldErrors[field]}</p>
-		);
-
 	return (
 		<>
 			{RECAPTCHA_SITE_KEY && (
@@ -87,53 +107,40 @@ const ContactForm = ({ subject, messagePlaceholder, submitLabel, sentMessage }: 
 					strategy="afterInteractive"
 				/>
 			)}
-			<form onSubmit={handleSubmit} noValidate>
-				<input
+			<form ref={formRef} onSubmit={handleSubmit} noValidate className="grid gap-6">
+				<Field
+					label={t.contact.name}
+					name="your-name"
+					required
+					autoComplete="name"
+					value={name}
+					onChange={(e) => setName(e.target.value)}
+					error={fieldErrors["your-name"]}
+				/>
+				<Field
+					label={t.contact.email}
 					type="email"
 					name="your-email"
 					required
-					placeholder={t.contact.email}
-					aria-label={t.contact.email}
+					autoComplete="email"
 					value={email}
 					onChange={(e) => setEmail(e.target.value)}
-					className={inputClassName}
+					error={fieldErrors["your-email"]}
 				/>
-				{fieldError("your-email")}
-				<input
-					type="text"
-					name="your-name"
-					required
-					placeholder={t.contact.name}
-					aria-label={t.contact.name}
-					value={name}
-					onChange={(e) => setName(e.target.value)}
-					className={inputClassName}
-				/>
-				{fieldError("your-name")}
-				<textarea
+				<Field
+					multiline
+					label={messageLabel ?? t.contact.message}
+					hint={messageOptional ? t.common.optional : undefined}
 					name="your-message"
-					rows={7}
-					placeholder={messagePlaceholder ?? t.contact.message}
-					aria-label={messagePlaceholder ?? t.contact.message}
+					rows={6}
+					required={!messageOptional}
 					value={message}
 					onChange={(e) => setMessage(e.target.value)}
-					className={inputClassName}
+					error={fieldErrors["your-message"]}
 				/>
-				{fieldError("your-message")}
-
-				{feedback && (
-					<p
-						role="status"
-						className={`mt-4 ${
-							feedback.type === "success" ? "text-green-700" : "text-red-700"
-						}`}
-					>
-						{feedback.message}
-					</p>
-				)}
-
-				<div className="mt-[10px]">
-					<Button type="submit" variant="outlined" disabled={pending}>
+				<FormFeedback feedback={feedback} />
+				<div>
+					<Button type="submit" disabled={pending}>
 						{pending ? t.contact.sending : (submitLabel ?? t.contact.send)}
 					</Button>
 				</div>

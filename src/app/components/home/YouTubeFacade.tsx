@@ -35,20 +35,21 @@ const YouTubeFacade = ({ youtubeId, title }: Props) => {
 		<button
 			type="button"
 			onClick={() => setPlaying(true)}
-			aria-label={t.home.playVideo(title)}
+			aria-label={t.home.watchInterview}
 			className="group absolute inset-0 h-full w-full"
 		>
 			<Image
 				src={`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`}
 				alt=""
 				fill
-				sizes="(min-width: 1140px) 1120px, 100vw"
+				unoptimized
 				className="object-cover"
 			/>
-			<span className="absolute left-1/2 top-1/2 flex h-12 w-[68px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-[#FF0000] transition-transform group-hover:scale-110">
-				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="white">
-					<path d="M8 5v14l11-7z" />
+			<span className="absolute bottom-5 left-5 inline-flex min-h-12 items-center gap-2.5 rounded bg-white px-5 text-voce font-semibold text-vinaccia transition-colors group-hover:bg-vinaccia-chiaro">
+				<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+					<path d="M7 4v16l13-8z" />
 				</svg>
+				{t.home.watchInterview}
 			</span>
 		</button>
 	);

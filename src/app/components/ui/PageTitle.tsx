@@ -1,23 +1,18 @@
 type Props = {
+	/** Può contenere entità HTML di WordPress */
 	title: string;
-	/** Il tema usa "MyChicMirror" come titolo della fascia sui post: lì il vero h1 è nel contenuto. */
-	as?: "h1" | "p";
+	lead?: string;
+	className?: string;
 };
 
 /**
- * Fascia titolo del tema (sfondo nocciola, 150px) mostrata sotto l'header.
+ * Titolo di pagina con frase introduttiva facoltativa. Va dentro <main>.
  */
-const PageTitle = ({ title, as: Tag = "h1" }: Props) => {
-	return (
-		<div className="flex h-[150px] items-center bg-nocciola">
-			<div className="qodef-content-grid">
-				<Tag
-					className="font-cinzel text-[46px] font-normal leading-none tracking-[-0.03em] text-black desk:text-[60px]"
-					dangerouslySetInnerHTML={{ __html: title }}
-				/>
-			</div>
-		</div>
-	);
-};
+const PageTitle = ({ title, lead, className = "pb-12 pt-12 lg:pb-16 lg:pt-20" }: Props) => (
+	<div className={`max-w-[760px] ${className}`}>
+		<h1 className="break-words text-titolo" dangerouslySetInnerHTML={{ __html: title }} />
+		{lead && <p className="mt-5 text-guida">{lead}</p>}
+	</div>
+);
 
 export default PageTitle;

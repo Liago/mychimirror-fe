@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n";
+import { localizeOpening } from "./postLocale";
 import { fetchGraphQL, fetchREST, retrySoon } from "./wordpress";
 
 // Pagine di vecchie versioni del sito, dismesse: rispondono 404 anche se esistono in WordPress
@@ -78,6 +80,8 @@ export type PostSummary = {
 	commentCount: number;
 	image: WPImage | null;
 	categories: TermLink[];
+	/** Prime parole del racconto nelle due lingue */
+	opening: Record<Locale, string>;
 };
 
 export type PostList = {
@@ -134,6 +138,7 @@ const POST_SUMMARY_FIELDS = /* GraphQL */ `
 	title
 	date
 	commentCount
+	content
 	${IMAGE_FIELDS}
 	categories {
 		nodes {
@@ -149,6 +154,7 @@ type RawPostSummary = {
 	title: string | null;
 	date: string;
 	commentCount: number | null;
+	content: string | null;
 	featuredImage: RawImage;
 	categories: RawTerms;
 };
@@ -162,6 +168,7 @@ function toPostSummary(raw: RawPostSummary): PostSummary {
 		commentCount: raw.commentCount ?? 0,
 		image: toImage(raw.featuredImage),
 		categories: toTerms(raw.categories),
+		opening: localizeOpening(raw.content ?? ""),
 	};
 }
 
@@ -173,7 +180,6 @@ type RawNode =
 	| ({
 			__typename: "Post";
 			slug: string;
-			content: string | null;
 			comments: { nodes: CommentNode[] };
 	  } & RawPostSummary)
 	| {
@@ -200,7 +206,6 @@ export async function resolveUri(uri: string): Promise<ContentNode | null> {
 					... on Post {
 						${POST_SUMMARY_FIELDS}
 						slug
-						content
 						comments(first: 100, where: { order: ASC, orderby: COMMENT_DATE }) {
 							nodes {
 								id

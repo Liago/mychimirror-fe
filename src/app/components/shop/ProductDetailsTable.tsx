@@ -1,35 +1,19 @@
-import { getDict, type Locale } from "@/lib/i18n";
-
 type Props = {
 	details: { label: string; value: string }[];
-	lang: Locale;
 };
 
 /**
- * Tabella "Informazioni aggiuntive" (peso, dimensioni, attributi) come nel tema.
+ * Elenco "Dettagli": editore, pagine, ISBN di un libro o peso e misure di un prodotto.
  */
-const ProductDetailsTable = ({ details, lang }: Props) => {
-	const t = getDict(lang).shop;
-	// Peso e dimensioni arrivano da lib/shop.ts con l'etichetta italiana
-	const labels: Record<string, string> = { Peso: t.weight, Dimensioni: t.dimensions };
-
-	return (
-		<table className="mt-[21px] w-full border-collapse" aria-label={t.details}>
-			<tbody>
-				{details.map((d) => (
-					<tr key={d.label} className="border border-separator">
-						<th
-							scope="row"
-							className="w-[46%] p-[15px] text-left align-top font-playfair text-lg font-medium italic leading-7 text-black"
-						>
-							{labels[d.label] ?? d.label}
-						</th>
-						<td className="p-[15px] align-top">{d.value}</td>
-					</tr>
-				))}
-			</tbody>
-		</table>
-	);
-};
+const ProductDetailsTable = ({ details }: Props) => (
+	<dl className="mt-5 grid grid-cols-[minmax(96px,auto)_minmax(0,1fr)] gap-x-6 gap-y-2.5">
+		{details.map((d) => (
+			<div key={d.label} className="contents">
+				<dt className="text-tenue">{d.label}</dt>
+				<dd>{d.value}</dd>
+			</div>
+		))}
+	</dl>
+);
 
 export default ProductDetailsTable;

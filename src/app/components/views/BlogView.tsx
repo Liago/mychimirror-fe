@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 
 import { fetchPostList, resolveUri, type Page } from "@/lib/content";
-import { pageTitle, type Locale } from "@/lib/i18n";
-import InfiniteMetroGrid from "@/components/ui/InfiniteMetroGrid";
+import { getDict, pageTitle, type Locale } from "@/lib/i18n";
+import LoadMorePosts from "@/components/ui/LoadMorePosts";
 import PageTitle from "@/components/ui/PageTitle";
 
 // La pagina /blog/ di WordPress (Elementor) mostra la categoria "Pillole Emotive"
 const BLOG_CATEGORY_URI = "/category/blog/pillole-emotive/";
-const BLOG_PER_PAGE = 8;
+const BLOG_PER_PAGE = 9;
 
 type Props = {
 	page: Page;
@@ -26,15 +26,13 @@ export default async function BlogView({ page, lang }: Props) {
 	if (!initial) notFound();
 
 	return (
-		<>
-			<PageTitle title={pageTitle(lang, page.uri, page.title)} />
-			<main className="qodef-content-grid py-[100px]">
-				<InfiniteMetroGrid
-					initial={initial}
-					categoryId={category.databaseId}
-					perPage={BLOG_PER_PAGE}
-				/>
-			</main>
-		</>
+		<main className="contenitore pb-16 lg:pb-28">
+			<PageTitle title={pageTitle(lang, page.uri, page.title)} lead={getDict(lang).post.lead} />
+			<LoadMorePosts
+				initial={initial}
+				categoryId={category.databaseId}
+				perPage={BLOG_PER_PAGE}
+			/>
+		</main>
 	);
 }

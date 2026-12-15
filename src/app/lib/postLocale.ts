@@ -1,3 +1,5 @@
+import { cleanText } from "@/utility/utils";
+
 import type { Locale } from "./i18n";
 
 // Negli articoli WordPress le due lingue convivono: il titolo è "Italiano / English"
@@ -74,9 +76,7 @@ function extractAudio(html: string): { html: string; url: string | null } {
 }
 
 const toText = (html: string) =>
-	html
-		.replace(/<[^>]+>/g, " ")
-		.replace(/&#?\w+;/g, " ")
+	cleanText(html.replace(/<[^>]+>/g, " "))
 		.replace(/\s+/g, " ")
 		.trim();
 
@@ -87,6 +87,20 @@ function summarize(html: string) {
 		readingMinutes: Math.max(1, Math.round(words / 200)),
 		excerpt: text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text,
 	};
+}
+
+/** Prime parole di un racconto per le griglie: frasi intere finché ci stanno. */
+function opening(html: string, max = 150): string {
+	const text = toText(html);
+	let result = "";
+	for (const sentence of text.match(/[^.!?…]+[.!?…]+[”"»]?/g) ?? []) {
+		const next = `${result}${result ? " " : ""}${sentence.trim()}`;
+		if (next.length > max) break;
+		result = next;
+		if (result.length >= 60) break;
+	}
+	if (result) return result;
+	return text.length > max ? `${text.slice(0, text.lastIndexOf(" ", max))}…` : text;
 }
 
 const VOID_TAGS = new Set(["area", "br", "col", "embed", "hr", "img", "input", "source", "track", "wbr"]);
@@ -172,4 +186,11 @@ export function localizePage(html: string, lang: Locale): string {
 	if (lang === "en" && parts.en) return parts.en;
 	// Il titolo di About è scritto nelle due lingue dentro la parte italiana
 	return parts.it.replace("Benvenuti! Welcome!", "Benvenuti!");
+}
+
+/** Prime parole di un articolo nelle due lingue. */
+export function localizeOpening(content: string): Record<Locale, string> {
+	const parts = splitLanguages(content);
+	const it = opening(extractAudio(parts.it).html);
+	return { it, en: parts.en ? opening(extractAudio(parts.en).html) : it };
 }

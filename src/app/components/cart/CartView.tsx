@@ -1,7 +1,7 @@
 "use client";
 
 import { useI18n } from "@/components/i18n/I18nProvider";
-import Button from "@/components/ui/Button";
+import Button, { buttonClassName } from "@/components/ui/Button";
 import { formatPrice } from "@/utility/utils";
 import CartItemRow from "./CartItemRow";
 import { useCart } from "./CartProvider";
@@ -14,7 +14,7 @@ const CartView = () => {
 	const { cart, error } = useCart();
 
 	if (!cart) {
-		return <span role="status" aria-label={t.common.loading} className="block h-px w-[50px] animate-pulse bg-separator" />;
+		return <p role="status">{t.common.loading}</p>;
 	}
 
 	if (!cart.items.length) {
@@ -29,37 +29,30 @@ const CartView = () => {
 	}
 
 	return (
-		<div className="grid grid-cols-1 gap-12 desk:grid-cols-[2fr_1fr]">
+		<div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[2fr_1fr] lg:gap-16">
 			<div>
-				{error && <p className="mb-4 text-red-700">{error}</p>}
-				<ul className="border-t border-separator">
+				{error && <p className="mb-4 font-semibold text-errore">{error}</p>}
+				<ul className="border-t border-filetto">
 					{cart.items.map((item) => (
 						<CartItemRow key={item.key} item={item} />
 					))}
 				</ul>
 			</div>
 			<div>
-				<h2 className="font-cinzel text-2xl font-medium leading-7 tracking-[-0.02em] text-black">
-					{t.cart.total}
-				</h2>
-				<div className="mt-6 flex justify-between border-b border-separator pb-3">
+				<h2 className="text-scheda">{t.cart.total}</h2>
+				<div className="mt-5 flex justify-between border-b border-bordo pb-3">
 					<span>{t.cart.subtotal}</span>
-					<span className="font-playfair italic text-fake-black">
-						{formatPrice(cart.subtotal)}
-					</span>
+					<span className="font-semibold">{formatPrice(cart.subtotal)}</span>
 				</div>
 				{cart.needsShipping && (
-					<p className="mt-3 text-base">
+					<p className="mt-3 text-nota text-tenue">
 						{t.cart.shippingNote}
 					</p>
 				)}
 				<div className="mt-8">
 					{/* Link "pieno": la route /checkout/ reindirizza a WordPress */}
 					{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-					<a
-						href="/checkout/"
-						className="inline-block border border-black bg-black px-[34px] py-2.5 font-open-sans text-[11px] font-medium uppercase leading-[22px] tracking-[0.4em] text-white transition-colors hover:bg-transparent hover:text-black"
-					>
+					<a href="/checkout/" className={buttonClassName()}>
 						{t.cart.checkout}
 					</a>
 				</div>

@@ -1,32 +1,9 @@
-import {Cinzel, Open_Sans, Cormorant_Garamond, Playfair_Display } from 'next/font/google'
- 
- 
-export const openSans = Open_Sans({
-	weight: ["400", "600", "800"],
-	style: ["normal"],
-	subsets: ["latin"],
-	display: "swap",
-	variable: "--font-open-sans",
-});
+import { Cormorant_Garamond } from "next/font/google";
 
-export const cinzel = Cinzel({
-	weight: ["400", "600", "800"],
-	style: ["normal"],
+export const garamond = Cormorant_Garamond({
+	weight: ["500", "600", "700"],
+	style: ["normal", "italic"],
 	subsets: ["latin"],
 	display: "swap",
-	variable: "--font-cinzel",
+	variable: "--font-garamond",
 });
-export const cormorantGaramond = Cormorant_Garamond({
-    weight: ['400', '600', '700'],
-    style: ['normal'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-cormorant-garamond',
-  })
-export const playfairDisplay = Playfair_Display({
-    weight: ['400', '600', '700'],
-    style: ['normal', 'italic'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
-  })

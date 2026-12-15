@@ -19,11 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CartPage({ params }: Props) {
 	return (
-		<>
+		<main className="contenitore pb-16 lg:pb-28">
 			<PageTitle title={await cartTitle(params)} />
-			<main className="qodef-content-grid pb-[100px] pt-[97px]">
-				<CartView />
-			</main>
-		</>
+			<CartView />
+		</main>
 	);
 }

@@ -27,17 +27,13 @@ const Card = ({
 }) => (
 	<Link
 		href={localePath(lang, post.uri)}
-		className={`group block bg-nocciola px-6 py-5 transition-colors hover:bg-mobile-header ${
+		className={`group block rounded bg-argento px-6 py-5 ${
 			align === "right" ? "sm:text-right" : ""
 		}`}
 	>
-		<span className="block font-open-sans text-[10px] font-medium uppercase tracking-[0.25em] text-fake-black">
-			{align === "left" ? "← " : ""}
-			{label}
-			{align === "right" ? " →" : ""}
-		</span>
+		<span className="block text-nota text-tenue-argento">{label}</span>
 		<span
-			className="mt-2 block font-cinzel text-xl leading-6 tracking-[-0.02em] text-black"
+			className="mt-1 block text-scheda decoration-1 underline-offset-[5px] group-hover:underline"
 			dangerouslySetInnerHTML={{ __html: localizeTitle(post.title, lang) }}
 		/>
 	</Link>

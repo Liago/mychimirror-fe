@@ -4,6 +4,7 @@ import { fetchGraphQL, fetchJSON } from "./wordpress";
 
 export type BookReview = {
 	id: number;
+	/** Vuoto se nel DB manca la firma */
 	user: string;
 	review: string;
 	rating: number;
@@ -14,7 +15,9 @@ export type Book = {
 	id: number;
 	title: string;
 	plot: string;
-	coverArt: string;
+	/** Copertina piatta, usata se il libro non ha un prodotto in WooCommerce */
+	cover: string;
+	pages: number;
 	publicationYear: number;
 	reviews: BookReview[];
 };
@@ -23,7 +26,8 @@ type RawBook = {
 	id: string | number;
 	title: string;
 	plot: string | null;
-	coverArt: string;
+	cover: string;
+	pages: string | number | null;
 	publication_year: string | number;
 	visible: string | number;
 };
@@ -38,8 +42,17 @@ type RawReview = {
 };
 
 /**
- * Libri visibili, dal più vecchio al più recente come sulla home, ognuno
- * con le sue recensioni (endpoint PHP sul server WordPress, tabelle MySQL).
+ * Molte recensioni hanno "leggi di più" al posto del nome e la firma in fondo al
+ * testo, dopo i puntini ("...cuore e anima... Nicoletta").
+ */
+function signedReview(user: string, review: string) {
+	if (!/^leggi di più$/i.test(user)) return { user, review };
+	const match = review.match(/^([\s\S]*?)\s*\.{2,}\s*(\p{Lu}\p{L}+)$/u);
+	return match ? { user: match[2], review: `${match[1]}…` } : { user: "", review };
+}
+
+/**
+ * Libri visibili, dal più recente al più vecchio, ognuno con le sue recensioni (endpoint PHP sul server WordPress, tabelle MySQL).
  */
 export async function fetchBooks(): Promise<Book[]> {
 	const [books, reviews] = await Promise.all([
@@ -62,19 +75,19 @@ export async function fetchBooks(): Promise<Book[]> {
 			id: Number(b.id),
 			title: cleanText(b.title),
 			plot: cleanText(b.plot ?? ""),
-			coverArt: b.coverArt,
+			cover: b.cover,
+			pages: Number(b.pages) || 0,
 			publicationYear: Number(b.publication_year),
 			reviews: reviews.data
 				.filter((r) => Number(r.bookId) === Number(b.id))
 				.map((r) => ({
 					id: Number(r.id),
-					user: cleanText(r.user),
-					review: cleanText(r.review),
+					...signedReview(cleanText(r.user), cleanText(r.review)),
 					rating: Number(r.rating) || 0,
 					link: r.link || null,
 				})),
 		}))
-		.sort((a, b) => a.publicationYear - b.publicationYear || a.id - b.id);
+		.sort((a, b) => b.publicationYear - a.publicationYear || b.id - a.id);
 }
 
 export type MenuItem = {

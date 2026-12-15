@@ -48,12 +48,12 @@ const cleanText = (input: string) =>
 export { formatThemeDate, cleanText };
 
 /**
- * Prezzo nel formato del tema: "14,99€".
+ * Prezzo: "14,99 €".
  */
 const formatPrice = (price: { amount: number; minorUnit: number; symbol: string }) =>
 	new Intl.NumberFormat("it-IT", {
 		minimumFractionDigits: price.minorUnit,
 		maximumFractionDigits: price.minorUnit,
-	}).format(price.amount / 10 ** price.minorUnit) + price.symbol;
+	}).format(price.amount / 10 ** price.minorUnit) + `\u00a0${price.symbol}`;
 
 export { formatPrice };

@@ -20,16 +20,18 @@ const ScrollToTop = () => {
   }, []);
 
   const handleClick = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
   };
 
+  // Sopra il pulsante delle preferenze cookie di iubenda, che sta in basso a destra
   return (
     <button
       type="button"
       onClick={handleClick}
       aria-label={t.common.backToTop}
-      className={`fixed bottom-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-fake-black/30 bg-white text-fake-black shadow-md transition-opacity duration-200 hover:bg-fake-black hover:text-white ${
-        visible ? "opacity-100" : "pointer-events-none opacity-0"
+      className={`fixed bottom-[76px] right-4 z-40 flex h-11 w-11 items-center justify-center rounded border border-bordo bg-white text-vinaccia transition-[opacity,background-color,color] duration-200 hover:bg-vinaccia hover:text-white ${
+        visible ? "opacity-100" : "invisible opacity-0"
       }`}
     >
       <svg

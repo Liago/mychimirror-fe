@@ -7,40 +7,27 @@ type Props = {
 	max: number;
 	onChange: (value: number) => void;
 	disabled?: boolean;
-	/** "md": campo 44px del tema (pagina prodotto); "sm": righe del carrello */
-	size?: "md" | "sm";
-	tone?: "light" | "dark";
 	label: string;
 };
 
+const buttonClassName =
+	"flex h-12 w-12 items-center justify-center text-[1.5rem] leading-none transition-colors hover:bg-argento disabled:opacity-40";
+
 /**
- * Selettore quantità con − e + come nel tema.
+ * Selettore quantità con − e +.
  */
-const QuantityInput = ({
-	value,
-	max,
-	onChange,
-	disabled = false,
-	size = "md",
-	tone = "dark",
-	label,
-}: Props) => {
+const QuantityInput = ({ value, max, onChange, disabled = false, label }: Props) => {
 	const { t } = useI18n();
-	const isSmall = size === "sm";
-	const color =
-		tone === "light" ? "text-white border-white/60" : "text-black border-separator";
 	const set = (n: number) => onChange(Math.min(max, Math.max(1, n)));
 
 	return (
-		<div className={`flex items-center ${isSmall ? "gap-2" : "gap-3"}`}>
+		<div className="inline-flex rounded border border-bordo">
 			<button
 				type="button"
 				onClick={() => set(value - 1)}
 				disabled={disabled || value <= 1}
 				aria-label={t.shop.decrease}
-				className={`font-cinzel leading-none disabled:opacity-40 ${
-					tone === "light" ? "text-white" : "text-black"
-				} ${isSmall ? "text-lg" : "text-2xl"}`}
+				className={buttonClassName}
 			>
 				−
 			</button>
@@ -52,18 +39,14 @@ const QuantityInput = ({
 				disabled={disabled}
 				aria-label={label}
 				onChange={(e) => set(Number(e.target.value) || 1)}
-				className={`appearance-none border bg-transparent text-center font-cinzel [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${color} ${
-					isSmall ? "h-8 w-10 text-base" : "h-11 w-11 text-2xl"
-				}`}
+				className="h-12 w-12 appearance-none bg-transparent text-center font-semibold [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 			/>
 			<button
 				type="button"
 				onClick={() => set(value + 1)}
 				disabled={disabled || value >= max}
 				aria-label={t.shop.increase}
-				className={`font-cinzel leading-none disabled:opacity-40 ${
-					tone === "light" ? "text-white" : "text-black"
-				} ${isSmall ? "text-lg" : "text-2xl"}`}
+				className={buttonClassName}
 			>
 				+
 			</button>

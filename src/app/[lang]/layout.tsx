@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import {
-	cinzel,
-	cormorantGaramond,
-	openSans,
-	playfairDisplay,
-} from "@/assets/fonts";
+import { garamond } from "@/assets/fonts";
 import { CartProvider } from "@/components/cart/CartProvider";
 import MiniCart from "@/components/cart/MiniCart";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
@@ -31,13 +26,6 @@ export const metadata: Metadata = {
 	},
 };
 
-const fontVariables = [
-	cinzel.variable,
-	cormorantGaramond.variable,
-	openSans.variable,
-	playfairDisplay.variable,
-].join(" ");
-
 export function generateStaticParams() {
 	return LOCALES.map((lang) => ({ lang }));
 }
@@ -52,7 +40,7 @@ export default async function RootLayout({ children, params }: Props) {
 	if (!isLocale(lang)) notFound();
 
 	return (
-		<html lang={lang} className={fontVariables}>
+		<html lang={lang} className={garamond.variable}>
 			<body className="flex min-h-screen flex-col">
 				<I18nProvider lang={lang}>
 					<CartProvider>

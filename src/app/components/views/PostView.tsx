@@ -1,12 +1,14 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { fetchAdjacentPosts, type Post } from "@/lib/content";
-import { LOCALES, getDict, localePath, type Locale } from "@/lib/i18n";
+import { LOCALES, getDict, localePath, termName, type Locale } from "@/lib/i18n";
 import { localizePost } from "@/lib/postLocale";
 import { SITE_URL } from "@/lib/site";
 import { orFallback } from "@/lib/wordpress";
 import AudioPlayer from "@/components/ui/AudioPlayer";
 import Comments from "@/components/ui/Comments";
+import Notice from "@/components/ui/Notice";
 import PostCategories from "@/components/ui/PostCategories";
 import PostNavigation from "@/components/ui/PostNavigation";
 import WPContent from "@/components/ui/WPContent";
@@ -27,70 +29,74 @@ export default async function PostView({ post, lang, path = post.uri }: Props) {
 
 	const t = getDict(lang);
 	const content = localizePost(post, lang);
+	const category =
+		post.categories.find((c) => c.uri.endsWith("/pillole-emotive/")) ?? post.categories[0];
 	const otherLang = LOCALES.find((l) => l !== lang) as Locale;
 
 	return (
 		<main>
 			<article>
-				<header className="bg-nocciola">
-					<div
-						className={`qodef-content-grid grid grid-cols-1 items-center gap-y-8 py-10 desk:gap-x-[70px] desk:py-[70px] ${
-							post.image ? "desk:grid-cols-[400px_minmax(0,1fr)]" : ""
-						}`}
-					>
-						{post.image && (
-							<Image
-								src={post.image.url}
-								alt={post.image.alt}
-								width={post.image.width}
-								height={post.image.height}
-								sizes="(min-width: 1025px) 400px, (min-width: 460px) 400px, 100vw"
-								className="mx-auto h-auto max-h-[520px] w-full max-w-[400px] object-cover"
-								preload
-							/>
-						)}
-						<div className="min-w-0">
-							<p className="font-open-sans text-[11px] font-medium uppercase tracking-[0.2em] text-fake-black">
-								{formatThemeDate(post.date, t.dateLocale)}
-								<span aria-hidden="true" className="mx-2">
-									·
-								</span>
-								{t.post.readingTime(content.readingMinutes)}
+				<header className="contenitore grid items-center gap-x-16 gap-y-8 pt-8 md:grid-cols-2 lg:pt-16">
+					<div className={`min-w-0 ${post.image ? "" : "md:col-span-2"}`}>
+						{category && (
+							<p>
+								<Link
+									href={localePath(lang, category.uri)}
+									className="collegamento inline-block py-1.5"
+								>
+									{termName(lang, category.name)}
+								</Link>
 							</p>
-							<h1
-								className="mt-4 break-words font-cinzel text-[38px] font-normal leading-[1.08] tracking-[-0.03em] text-black desk:text-[52px]"
-								dangerouslySetInnerHTML={{ __html: content.title }}
-							/>
-							{content.audio && (
-								<div className="mt-7 max-w-[520px]">
-									<AudioPlayer
-										key={content.audio.url}
-										src={content.audio.url}
-										label={
-											content.audio.italianOnly ? t.post.listenItalian : t.post.listen
-										}
-									/>
-								</div>
-							)}
-							{content.hasTranslation && (
-								// Link normale: la lingua si cambia con un caricamento completo, come nel selettore
+						)}
+						<h1
+							className="mt-3 break-words text-titolo"
+							dangerouslySetInnerHTML={{ __html: content.title }}
+						/>
+						<p className="mt-4 text-tenue">
+							<time dateTime={post.date.slice(0, 10)}>
+								{formatThemeDate(post.date, t.dateLocale)}
+							</time>
+							, {t.post.readingTime(content.readingMinutes)}
+						</p>
+						{content.audio && (
+							<div className="mt-8">
+								<AudioPlayer
+									key={content.audio.url}
+									src={content.audio.url}
+									label={content.audio.italianOnly ? t.post.listenItalian : t.post.listen}
+								/>
+							</div>
+						)}
+						{content.hasTranslation && (
+							<p className="mt-5">
+								{/* Link normale: la lingua si cambia con un caricamento completo, come nel selettore */}
 								<a
 									href={localePath(otherLang, path)}
 									hrefLang={otherLang}
 									lang={otherLang}
-									className="mt-6 inline-block font-playfair text-[17px] italic text-fake-black underline decoration-fake-black/40 underline-offset-4 transition-colors hover:text-black"
+									className="collegamento inline-block py-1.5"
 								>
 									{t.post.readOther}
 								</a>
-							)}
-						</div>
+							</p>
+						)}
 					</div>
+					{post.image && (
+						<div className="relative h-[380px] md:h-[560px]">
+							<Image
+								src={post.image.url}
+								alt={post.image.alt}
+								fill
+								sizes="(min-width: 768px) 560px, 100vw"
+								className="object-cover"
+								preload
+							/>
+						</div>
+					)}
 				</header>
-				<div className="mx-auto max-w-[712px] px-4 pb-16 pt-12 desk:pt-16">
+				<div className="mx-auto max-w-[752px] px-5 pb-4 pt-12 lg:pt-[72px]">
 					{lang === "en" && !content.hasTranslation && (
-						<p className="mb-8 border-l-2 border-fake-black pl-4 font-playfair text-[17px] italic text-fake-black">
-							{t.common.italianOnly}
-						</p>
+						<Notice>{t.common.italianOnly}</Notice>
 					)}
 					<WPContent html={content.html} className="post-body" />
 					<PostCategories
@@ -102,7 +108,7 @@ export default async function PostView({ post, lang, path = post.uri }: Props) {
 					<PostNavigation previous={previous} next={next} lang={lang} />
 				</div>
 			</article>
-			<div className="mx-auto max-w-[712px] px-4 pb-[100px]">
+			<div className="mx-auto max-w-[752px] px-5 pb-16 lg:pb-24">
 				<Comments
 					comments={post.comments}
 					postDatabaseId={post.databaseId}

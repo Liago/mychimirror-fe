@@ -20,7 +20,7 @@ const AddToCartForm = ({ productId, productName, maxQuantity }: Props) => {
 
 	return (
 		<form
-			className="mt-[55px] flex flex-wrap items-center gap-x-[54px] gap-y-4"
+			className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4"
 			onSubmit={async (e) => {
 				e.preventDefault();
 				if (await addItem(productId, quantity)) setQuantity(1);

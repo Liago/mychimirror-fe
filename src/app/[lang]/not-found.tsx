@@ -8,13 +8,13 @@ export default function NotFound() {
 	const { t, href } = useI18n();
 
 	return (
-		<main className="qodef-content-grid flex min-h-[680px] flex-col items-center justify-center py-20 text-center">
+		<main className="contenitore flex min-h-[560px] flex-col items-start justify-center py-16">
 			<title>{`${t.common.notFoundTitle} - MyChicMirror`}</title>
-			<h1 className="font-cinzel text-[46px] leading-none tracking-[-0.03em] text-black desk:text-[60px]">
+			<h1 className="text-titolo">
 				{t.common.notFoundTitle}
 			</h1>
-			<p className="mt-6 max-w-xl font-medium">{t.common.notFoundText}</p>
-			<div className="mt-10">
+			<p className="mt-5 max-w-[560px] text-guida">{t.common.notFoundText}</p>
+			<div className="mt-8">
 				<Button href={href("/")}>{t.common.backHome}</Button>
 			</div>
 		</main>

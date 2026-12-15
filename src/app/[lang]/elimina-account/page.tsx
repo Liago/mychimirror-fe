@@ -33,9 +33,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	};
 }
 
-const headingClassName =
-	"mb-[15px] font-cinzel text-[28px] font-medium leading-[1.1] tracking-[-0.02em] text-black desk:text-[32px]";
-
 /**
  * Link "Elimina account" della sezione Sicurezza dei dati su Google Play:
  * Google chiede una pagina che citi app e sviluppatore e mostri subito
@@ -45,19 +42,14 @@ export default async function DeleteAccountPage({ params }: Props) {
 	const t = getDict(await getLang(params)).deleteAccount;
 
 	return (
-		<>
-			<PageTitle title={t.title} />
-			<main className="qodef-content-grid pb-[100px] pt-[97px]">
-				<p className="mb-[10px] font-playfair text-lg font-medium italic leading-[1.32] text-fake-black">
-					{t.tagline}
-				</p>
-				<p className="mb-[50px]">{t.intro(APP_NAME, DEVELOPER_NAME)}</p>
-
-				<section aria-labelledby="delete-in-app" className="mb-[50px]">
-					<h2 id="delete-in-app" className={headingClassName}>
+		<main className="contenitore pb-16 lg:pb-28">
+			<PageTitle title={t.title} lead={t.intro(APP_NAME, DEVELOPER_NAME)} />
+			<div className="grid max-w-[760px] gap-16">
+				<section aria-labelledby="delete-in-app">
+					<h2 id="delete-in-app" className="text-sottosezione">
 						{t.inAppTitle}
 					</h2>
-					<ol className="mb-[10px] list-decimal space-y-1 pl-6">
+					<ol className="my-5 list-decimal space-y-1 pl-7">
 						{t.inAppSteps.map((step) => (
 							<li key={step}>{step}</li>
 						))}
@@ -65,31 +57,32 @@ export default async function DeleteAccountPage({ params }: Props) {
 					<p>{t.inAppNote}</p>
 				</section>
 
-				<section aria-labelledby="delete-form" className="mb-[50px]">
-					<h2 id="delete-form" className={headingClassName}>
+				<section aria-labelledby="delete-form">
+					<h2 id="delete-form" className="text-sottosezione">
 						{t.formTitle}
 					</h2>
-					<p className="mb-[20px]">{t.formText}</p>
+					<p className="mb-8 mt-5">{t.formText}</p>
 					<ContactForm
 						subject={t.formSubject}
-						messagePlaceholder={t.formNote}
+						messageLabel={t.formNote}
+						messageOptional
 						submitLabel={t.formSubmit}
 						sentMessage={t.formSent}
 					/>
 				</section>
 
 				<section aria-labelledby="delete-data">
-					<h2 id="delete-data" className={headingClassName}>
+					<h2 id="delete-data" className="text-sottosezione">
 						{t.dataTitle}
 					</h2>
-					<ul className="mb-[10px] list-disc space-y-1 pl-6">
+					<ul className="my-5 list-disc space-y-1 pl-7">
 						{t.deletedData.map((item) => (
 							<li key={item}>{item}</li>
 						))}
 					</ul>
 					<p>{t.retainedData}</p>
 				</section>
-			</main>
-		</>
+			</div>
+		</main>
 	);
 }
