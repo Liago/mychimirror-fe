@@ -42,7 +42,8 @@ export const fromBooksDb = (reviews: BookReview[]): ReaderReview[] =>
 const Review = ({ review, lang }: { review: ReaderReview; lang: Locale }) => {
 	const t = getDict(lang);
 	return (
-		<figure>
+		// Più piccola della trama: così non si confondono le parole dei lettori con il libro
+		<figure className="text-nota">
 			<blockquote lang="it" className="whitespace-pre-line">
 				«{review.text}»
 			</blockquote>
@@ -56,7 +57,7 @@ const Review = ({ review, lang }: { review: ReaderReview; lang: Locale }) => {
 					.join(", ")}
 			</figcaption>
 			{review.link && (
-				<p className="text-nota">
+				<p>
 					<a
 						href={review.link}
 						target="_blank"

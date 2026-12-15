@@ -76,7 +76,7 @@ const BookView = ({ book, product, others, shopReviews, lang }: Props) => {
 					{book.plot.length > 0 && (
 						<section>
 							<h2 className="text-sottosezione">{t.plot}</h2>
-							<div lang="it" className="mt-4 grid gap-4">
+							<div lang="it" className="mt-4 grid gap-4 text-testo md:text-guida">
 								{book.plot.map((paragraph) => (
 									<p key={paragraph}>{paragraph}</p>
 								))}
@@ -104,7 +104,7 @@ const BookView = ({ book, product, others, shopReviews, lang }: Props) => {
 					{press && (
 						<section>
 							<h2 className="text-sottosezione">{t.press}</h2>
-							<figure className="mt-6">
+							<figure className="mt-6 text-nota">
 								<blockquote lang="it">«{press.excerpt}»</blockquote>
 								<figcaption className="mt-2 text-tenue">{press.source}</figcaption>
 							</figure>
